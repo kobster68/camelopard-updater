@@ -30,7 +30,7 @@ public class GitHubReleaseChecker {
 		try {
 			int status = connection.getResponseCode();
 			if (status != HttpURLConnection.HTTP_OK) {
-				throw new IOException("GitHub returned HTTP " + status);
+				throw new IOException("GitHub API returned HTTP " + status);
 			}
 			
 			try (Reader reader = new InputStreamReader(
