@@ -1,0 +1,33 @@
+# Gradle caches and build outputs
+/.gradle/
+/build/
+
+# Generated Eclipse files and local workspace
+/.classpath
+/.project
+/.settings/
+/bin/
+/eclipse/
+/run/
+
+# Minecraft development runs launched from the project root
+/config/
+/logs/
+/mods/
+/resourcepacks/
+/saves/
+/crash-reports/
+/options.txt
+/servers.dat
+/servers.dat_old
+/usernamecache.json
+/usercache.json
+
+# Dedicated development server files created at the project root
+/server.properties
+/eula.txt
+/ops.json
+/whitelist.json
+/banned-ips.json
+/banned-players.json
+/world/
