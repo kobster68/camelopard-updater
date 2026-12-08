@@ -60,3 +60,12 @@ processResources
         exclude 'mcmod.info'
     }
 }
+
+jar {
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'io.github.kobster68.camelopardupdater.CamelopardLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+        )
+    }
+}
