@@ -1,18 +1,39 @@
 package io.github.kobster68.camelopardupdater;
 
-import cpw.mods.fml.common.Mod;
-import cpw.mods.fml.common.Mod.EventHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Locale;
 
-@Mod(modid = CamelopardUpdater.MODID, version = CamelopardUpdater.VERSION)
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 public class CamelopardUpdater
 {
-    public static final String MODID = "camelopardupdater";
-    public static final String VERSION = "0.1.0";
-    
-    @EventHandler
-    public void init(FMLInitializationEvent event)
-    {
-        System.out.println("Camelopard Updater mod successfully loaded.");
-    }
+
+	public static void runUpdate() {
+		try {
+			JsonObject release = GitHubReleaseChecker.fetchLatestRelease();
+			System.out.println("Latest release: " + release.get("tag_name").getAsString());
+			System.out.println("Asset names: " + release.getAsJsonArray("assets"));
+
+			for (JsonElement entry : release.getAsJsonArray("assets")) {
+			    JsonObject asset = entry.getAsJsonObject();
+			    String name = asset.get("name").getAsString();
+			    String lowerName = name.toLowerCase(Locale.ROOT);
+
+			    if (!lowerName.endsWith(".jar")
+			            || lowerName.contains("-dev")
+			            || lowerName.contains("-sources")) {
+			        continue;
+			    }
+
+			    Path stagedJar = ModDownloader.download(asset);
+			    System.out.println("Downloaded " + name + " to " + stagedJar);
+			    break;
+			}
+
+		} catch (IOException | RuntimeException e) {
+			System.err.println("Update check failed: " + e.getMessage());
+		}
+	}
 }
