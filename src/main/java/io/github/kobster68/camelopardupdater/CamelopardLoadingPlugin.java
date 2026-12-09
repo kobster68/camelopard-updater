@@ -8,6 +8,11 @@ import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
 @IFMLLoadingPlugin.MCVersion("1.7.10")
 public class CamelopardLoadingPlugin implements IFMLLoadingPlugin {
 
+	/**
+	 * Starts the updater with the Minecraft instance directory supplied by Forge.
+	 *
+	 * @param data Forge startup data containing {@code mcLocation}
+	 */
 	@Override
 	public void injectData(Map<String, Object> data) {
 		System.out.println("Camelopard Updater coremod hook successfully ran.");
@@ -33,6 +38,5 @@ public class CamelopardLoadingPlugin implements IFMLLoadingPlugin {
 	public String getAccessTransformerClass() {
 		return null;
 	}
-
 
 }
