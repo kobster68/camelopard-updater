@@ -18,43 +18,44 @@ import com.google.gson.JsonParser;
 
 public class CamelopardUpdater
 {
+	
+	private static final String LATEST_RELEASE_URL =
+	        "https://api.github.com/repos/quentin452/Mo-Creatures-Continuation/releases/latest";
+	
+	private static final short CONNECTION_TIMEOUT = 3000;
+	private static final short DOWNLOAD_CONNECTION_TIMEOUT = 5000;
+	private static final short READ_TIMEOUT = 10000;
 
 	public static void runUpdate(Path gameDir) {
 		try {
 			// fetches the whole json object from the release url
 			JsonObject release = fetchLatestRelease();
-			System.out.println("Latest release: " + release.get("tag_name").getAsString());
+			System.out.println("Latest release version: " + release.get("tag_name").getAsString());
 
-			// sort through release assets looking for mod file
-			for (JsonElement entry : release.getAsJsonArray("assets")) {
-			    JsonObject asset = entry.getAsJsonObject();
-			    String name = asset.get("name").getAsString();
-			    String lowerName = name.toLowerCase(Locale.ROOT);
+			JsonObject asset = findModAsset(release);
+			if (asset == null) {
+				return;
+			}
 
-			    if (!lowerName.endsWith(".jar")
-			            || lowerName.contains("-dev")
-			            || lowerName.contains("-sources")) {
-			        continue;
-			    }
-			    // download mod asset
-			    Path stagedJar = download(asset);
-			    try {
-			        Path installedJar = install(stagedJar, gameDir, name);
-			        System.out.println("Installed " + name + " to " + installedJar);
-			    } finally {
-			        Files.deleteIfExists(stagedJar);
-			    }
-			    break;
+			String name = asset.get("name").getAsString();
+			if (isAlreadyInstalled(gameDir, name)) {
+			    System.out.println("Already installed: " + name);
+			    return;
+			}
+
+			Path stagedJar = downloadJar(asset);
+
+			try {
+				Path installedJar = installJar(stagedJar, gameDir, name);
+				System.out.println("Installed " + name + " to " + installedJar);
+			} finally {
+				Files.deleteIfExists(stagedJar);
 			}
 
 		} catch (IOException | RuntimeException e) {
 			System.err.println("Update check failed: " + e.getMessage());
 		}
 	}
-
-	private static final String LATEST_RELEASE_URL =
-	        "https://api.github.com/repos/quentin452/Mo-Creatures-Continuation/releases/latest";
-	private static final short CONNECTION_TIMEOUT = 3000;
 
 	private static JsonObject fetchLatestRelease() throws IOException {
 
@@ -83,10 +84,24 @@ public class CamelopardUpdater
 		}
 	}
 
-	private static final short DOWNLOAD_CONNECTION_TIMEOUT = 5000;
-	private static final short READ_TIMEOUT = 10000;
+	private static JsonObject findModAsset(JsonObject release) {
+		for (JsonElement entry : release.getAsJsonArray("assets")) {
+			JsonObject asset = entry.getAsJsonObject();
+			String name = asset.get("name").getAsString().toLowerCase(Locale.ROOT);
 
-	private static Path download(JsonObject asset) throws IOException {
+			if (name.endsWith(".jar") && !name.contains("-dev") && !name.contains("-sources")) {
+				return asset;
+			}
+		}
+
+		return null;
+	}
+	
+	private static boolean isAlreadyInstalled(Path gameDir, String jarName) {
+	    return Files.isRegularFile(gameDir.resolve("mods").resolve(jarName));
+	}
+
+	private static Path downloadJar(JsonObject asset) throws IOException {
 
 		URL url = new URL(asset.get("browser_download_url").getAsString());
 		long expectedSize = asset.get("size").getAsLong();
@@ -126,7 +141,7 @@ public class CamelopardUpdater
 
 	}
 
-	private static Path install(Path stagedJar, Path gameDir, String jarName) throws IOException {
+	private static Path installJar(Path stagedJar, Path gameDir, String jarName) throws IOException {
 		if (!jarName.matches("[a-zA-Z0-9._-]+")
 				|| !jarName.toLowerCase(Locale.ROOT).endsWith(".jar")) {
 			throw new IOException("Invalid mod JAR filename: " + jarName);
