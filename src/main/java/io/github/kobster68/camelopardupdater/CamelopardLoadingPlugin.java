@@ -1,5 +1,6 @@
 package io.github.kobster68.camelopardupdater;
 
+import java.io.File;
 import java.util.Map;
 
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
@@ -10,7 +11,7 @@ public class CamelopardLoadingPlugin implements IFMLLoadingPlugin {
 	@Override
 	public void injectData(Map<String, Object> data) {
 		System.out.println("Camelopard Updater coremod hook successfully ran.");
-		CamelopardUpdater.runUpdate();
+		CamelopardUpdater.runUpdate(((File) data.get("mcLocation")).toPath());
 	}
 	
 	@Override
