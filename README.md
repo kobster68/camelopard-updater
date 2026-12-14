@@ -2,7 +2,7 @@
 
 Camelopard Updater is a Forge 1.7.10 coremod that installs or updates a mod from a configured GitHub repository. This installation occurs before Forge scans the instance's `mods` folder. This is an alpha release.
 
-## Installation and Configuration
+## Installation and configuration
 
 1. Put the Camelopard Updater JAR in the `mods/` folder of a Forge 1.7.10 instance.
 2. Launch once to create `config/camelopardupdater.cfg`. The mod has no behavior by default.
