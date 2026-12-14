@@ -24,8 +24,6 @@ import com.google.gson.JsonParser;
 public class CamelopardUpdater
 {
 	
-	private static final String LATEST_RELEASE_URL =
-	        "https://api.github.com/repos/quentin452/Mo-Creatures-Continuation/releases/latest";
 	
 	private static final short CONNECTION_TIMEOUT = 3000;
 	private static final short DOWNLOAD_CONNECTION_TIMEOUT = 5000;
@@ -35,11 +33,12 @@ public class CamelopardUpdater
 	 * Checks the latest release and installs its JAR when the local copy is missing or has a different size.
 	 *
 	 * @param gameDir Minecraft instance directory
+	 * @param githubRepository the GitHub repository in owner/repo form
 	 */
-	public static void runUpdate(Path gameDir) {
+	public static void runUpdate(Path gameDir, String githubRepository) {
 		try {
 			// fetches the json object from the release url, containing release tag and assets
-			JsonObject release = fetchLatestRelease();
+			JsonObject release = fetchLatestRelease(githubRepository);
 			System.out.println("Latest release version: " + release.get("tag_name").getAsString());
 
 			// picks the first release jar, skipping unrelated dev jars
@@ -83,13 +82,18 @@ public class CamelopardUpdater
 	/**
 	 * Fetches and parses the latest release JSON from the configured GitHub endpoint.
 	 *
+	 * @param githubRepository the GitHub repository in owner/repo form
 	 * @return the release JSON
 	 * @throws IOException if the request fails or GitHub returns an unsuccessful status
 	 */
-	private static JsonObject fetchLatestRelease() throws IOException {
+	private static JsonObject fetchLatestRelease(String githubRepository) throws IOException {
 
-		// opens a connection to the latest release url
-		URL url = new URL(LATEST_RELEASE_URL);
+		// checks if repository is valid
+		if (!githubRepository.matches("[a-zA-Z0-9-]+/(?!\\.{1,2}$)[a-zA-Z0-9_.-]+")) {
+			throw new IOException("Invalid GitHub repository. Expected owner/repo.");
+		}
+		// opens a connection to the latest release url for the config github url
+		URL url = new URL("https://api.github.com/repos/" + githubRepository + "/releases/latest");
 		HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
 		connection.setRequestProperty("Accept", "application/vnd.github+json");

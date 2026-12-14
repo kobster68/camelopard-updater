@@ -1,12 +1,15 @@
 package io.github.kobster68.camelopardupdater;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.Map;
 
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
 
 @IFMLLoadingPlugin.MCVersion("1.7.10")
 public class CamelopardLoadingPlugin implements IFMLLoadingPlugin {
+	
+	public static CamelopardUpdaterConfig config;
 
 	/**
 	 * Starts the updater with the Minecraft instance directory supplied by Forge.
@@ -16,7 +19,19 @@ public class CamelopardLoadingPlugin implements IFMLLoadingPlugin {
 	@Override
 	public void injectData(Map<String, Object> data) {
 		System.out.println("Camelopard Updater coremod hook successfully ran.");
-		CamelopardUpdater.runUpdate(((File) data.get("mcLocation")).toPath());
+		
+		// fetch game directory
+		Path gameDir = ((File) data.get("mcLocation")).toPath();
+		
+		config = CamelopardUpdaterConfig.load(gameDir);
+		
+		// if config is not enabled, return.
+		if(!config.isEnabled()) {
+			System.out.println("Camelopard Updater is not enabled. Check configuration file.");
+			return;
+		}
+		
+		CamelopardUpdater.runUpdate(gameDir, config.getGitHubRepository());
 	}
 	
 	@Override
