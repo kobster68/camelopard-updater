@@ -9,7 +9,7 @@ public final class CamelopardUpdaterConfig {
 
 	// default values to populate configuration.
 	public static final boolean DEFAULT_ENABLED = true;
-	public static final String DEFAULT_GITHUB_REPOSITORY = "quentin452/Mo-Creatures-Continuation";
+	public static final String DEFAULT_GITHUB_REPOSITORY = "";
 
 	// configuration values for runtime.
 	private final boolean enabled;
