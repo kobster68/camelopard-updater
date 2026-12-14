@@ -16,9 +16,12 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "1.0"
-group= "com.yourname.modid" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
-archivesBaseName = "modid"
+sourceCompatibility = JavaVersion.VERSION_1_8
+targetCompatibility = JavaVersion.VERSION_1_8
+
+version = "0.1.0-alpha.1"
+group= "io.github.kobster68.camelopardupdater" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
+archivesBaseName = "camelopardupdater"
 
 minecraft {
     version = "1.7.10-10.13.4.1614-1.7.10"
@@ -47,16 +50,16 @@ processResources
     inputs.property "version", project.version
     inputs.property "mcversion", project.minecraft.version
 
-    // replace stuff in mcmod.info, nothing else
-    from(sourceSets.main.resources.srcDirs) {
-        include 'mcmod.info'
-                
-        // replace version and mcversion
+    filesMatching('mcmod.info') {
         expand 'version':project.version, 'mcversion':project.minecraft.version
     }
-        
-    // copy everything else, thats not the mcmod.info
-    from(sourceSets.main.resources.srcDirs) {
-        exclude 'mcmod.info'
+}
+
+jar {
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'io.github.kobster68.camelopardupdater.CamelopardLoadingPlugin',
+            'FMLCorePluginContainsFMLMod': 'true'
+        )
     }
 }
